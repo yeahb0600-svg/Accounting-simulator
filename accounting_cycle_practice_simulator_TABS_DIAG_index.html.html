@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Accounting Cycle Practice Simulator</title>
+  <style>
+    :root{
+      --b:#e3e3e3; --bg:#fff; --muted:#666; --ok:#2e7d32; --bad:#c62828;
+      --card:#ffffff; --soft:#fafafa;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:18px;line-height:1.25;background:var(--bg);color:#111}
+    .wrap{max-width:1150px;margin:0 auto}
+    h1{margin:0 0 10px;font-size:1.65rem}
+    h2{margin:0 0 10px;font-size:1.25rem}
+    h3{margin:0 0 8px;font-size:1.05rem}
+    .muted{color:var(--muted)}
+    .small{font-size:.95rem}
+    .card{border:1px solid var(--b);border-radius:16px;padding:14px 14px 12px;margin:12px 0;background:var(--card)}
+    .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .topleft{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{display:inline-flex;gap:6px;align-items:center;border:1px solid #d0d0d0;border-radius:999px;padding:6px 10px;background:#fff}
+    .pill b{font-weight:700}
+    .pill.ok{border-color:rgba(46,125,50,.35);color:var(--ok);background:rgba(46,125,50,.04)}
+    .pill.bad{border-color:rgba(198,40,40,.35);color:var(--bad);background:rgba(198,40,40,.04)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media(max-width:920px){.grid{grid-template-columns:1fr}}
+    button{padding:10px 12px;border-radius:12px;border:1px solid #bbb;background:#f7f7f7;cursor:pointer}
+    button:hover{background:#eee}
+    button.primary{border-color:#999;background:#111;color:#fff}
+    button.primary:hover{background:#000}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    input,textarea,select{border:1px solid #bbb;border-radius:12px;padding:9px 10px;font:inherit;background:#fff}
+    textarea{width:100%;min-height:110px}
+    .nav{display:flex;gap:8px;flex-wrap:wrap}
+    .nav button{padding:8px 10px}
+    .nav button.active{background:#111;color:#fff;border-color:#111}
+    .subnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .subnav button{padding:7px 10px;border-radius:999px}
+    .subnav button.active{background:#111;color:#fff;border-color:#111}
+    .sep{height:1px;background:#eee;margin:12px 0}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:top}
+    th{background:var(--soft);font-weight:700}
+    .hint{border:1px dashed #ddd;background:#fcfcfc;border-radius:14px;padding:12px}
+    .k{font-weight:800}
+    .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    @media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.cards{grid-template-columns:1fr}}
+    .pick{
+      border:1px solid var(--b);border-radius:16px;padding:12px;background:#fff;cursor:pointer;
+      display:flex;flex-direction:column;gap:6px;min-height:92px
+    }
+    .pick:hover{border-color:#bbb}
+    .pick.selected{border-color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.05)}
+    .pick .name{font-weight:800}
+    .pick .meta{color:var(--muted);font-size:.92rem}
+    .statusline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .statusbox{padding:10px 12px;border-radius:14px;border:1px solid var(--b);background:#fff}
+    .badge{display:inline-block;border-radius:999px;padding:3px 8px;border:1px solid #ddd;font-size:.88rem}
+    .badge.ok{border-color:rgba(46,125,50,.35);color:var(--ok);background:rgba(46,125,50,.04)}
+    .badge.bad{border-color:rgba(198,40,40,.35);color:var(--bad);background:rgba(198,40,40,.04)}
+    .right{margin-left:auto}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Accounting Cycle Practice Simulator</h1>
+
+  <div class="card" id="jsWarn">
+    <div class="k">JavaScript isn’t running.</div>
+    <div class="muted small" style="margin-top:6px">
+      This simulator needs JavaScript to load the example cards and make buttons work.
+      If you are viewing this in a file preview (Google Drive/Canvas/LMS) it may block scripts.
+    </div>
+    <div class="muted small" style="margin-top:6px">
+      Fix: Download the file to your computer, then open it in Chrome or Safari. In Safari: Settings → Security → Enable JavaScript.
+    </div>
+  </div>
+
+
+  <div class="card">
+    <div class="topbar">
+      <div class="topleft">
+        <span class="pill"><b>Mode:</b> <span id="modeText">Choose an example</span></span>
+        <span class="pill"><b>Tab</b> <span id="stepPill">Choose</span></span>
+        <span class="pill"><b>Score</b> <span id="scorePill">0</span></span>
+        <span class="pill"><b>Errors</b> <span id="errorsPill">0</span></span>
+      </div>
+      <div class="row">
+        <button id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="grid">
+      <div>
+        <label class="k">Company name</label><br/>
+        <input id="company" style="width:100%" placeholder="Apartment Locator" />
+      </div>
+      <div>
+        <label class="k">Period</label><br/>
+        <input id="period" style="width:100%" placeholder="For the Month Ended Jan 31, 2026" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="stageChoose">
+    <h2>Choose a practice example (5)</h2>
+    <div class="muted small">Pick an example to get answer-checking. Or choose Custom (no answer-checking).</div>
+
+    <div class="cards" id="exampleCards"></div>
+
+    <div class="sep"></div>
+
+    <div class="hint">
+      <div class="k">Custom scenario</div>
+      <div class="muted small">Custom checks only balancing rules (Dr=Cr, TB totals, A=L+E).</div>
+      <div style="margin-top:8px" class="row">
+        <button class="primary" onclick="chooseCustom()">Use Custom</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row">
+      <button class="primary" id="startPracticeBtn">Start Practice</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k" style="margin-bottom:8px">Tabs</div>
+    <div class="nav" id="nav"></div>
+  </div>
+
+  <!-- TAB 1: Identifying Transactions -->
+  <div class="card" id="tabTransactions" style="display:none">
+    <h2>Identifying Transactions</h2>
+    <div class="statusline">
+      <div class="statusbox small"><span class="k">Format:</span> <span class="muted">Trans # + Transaction Description</span></div>
+      <div class="right" id="txStatus"></div>
+    </div>
+    <div class="sep"></div>
+    <table>
+      <thead>
+        <tr><th style="width:110px">Trans #</th><th>Transaction Description</th></tr>
+      </thead>
+      <tbody id="txBody"></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addTxRow()">+ Add</button>
+      <button class="primary" onclick="checkTab('Transactions')">Check</button>
+      <span id="txMsg" class="muted small"></span>
+    </div>
+  </div>
+
+  <!-- TAB 2: General Journal (with Adjusting Entries section) -->
+  <div class="card" id="tabJournal" style="display:none">
+    <h2>General Journal</h2>
+
+    <div class="statusline">
+      <div class="statusbox small"><span class="k">Format:</span> <span class="muted">Trans #, Account Description, Debit, Credit</span></div>
+      <div class="right" id="jeStatus"></div>
+    </div>
+
+    <div class="sep"></div>
+
+    <h3>Journal Entries</h3>
+    <table id="jeTable">
+      <thead>
+        <tr><th style="width:110px">Trans #</th><th>Account Description</th><th style="width:150px">Debit</th><th style="width:150px">Credit</th><th style="width:60px"></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addJELine()">+ Add line</button>
+      <span class="muted small">Use transaction numbers from Tab 1.</span>
+    </div>
+
+    <div class="sep"></div>
+
+    <h3>Adjusting Entries</h3>
+    <table id="adjTable">
+      <thead>
+        <tr><th style="width:110px">Trans #</th><th>Account Description</th><th style="width:150px">Debit</th><th style="width:150px">Credit</th><th style="width:60px"></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addAdjLine()">+ Add line</button>
+      <span class="muted small">Use A1, A2, A3… for adjusting entry numbers.</span>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button class="primary" onclick="checkTab('Journal')">Check</button>
+      <span id="jeMsg" class="muted small"></span>
+    </div>
+  </div>
+
+  <!-- TAB 3: General Ledger - T accounts (Balances) -->
+  <div class="card" id="tabLedger" style="display:none">
+    <h2>General Ledger - T Accounts (Balances)</h2>
+    <div class="statusline">
+      <div class="statusbox small"><span class="k">Format:</span> <span class="muted">Account, Debit Balance, Credit Balance</span></div>
+      <div class="right" id="ledStatus"></div>
+    </div>
+    <div class="sep"></div>
+    <table id="ledgerTable">
+      <thead>
+        <tr><th>Account</th><th style="width:180px">Debit Balance</th><th style="width:180px">Credit Balance</th><th style="width:60px"></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addLedger()">+ Add account</button>
+      <button class="primary" onclick="checkTab('Ledger')">Check</button>
+      <span id="ledMsg" class="muted small"></span>
+    </div>
+    <div class="hint small" style="margin-top:10px">
+      Ledger balances here should be based on the <span class="k">Journal Entries</span> section (not adjustments yet).
+    </div>
+  </div>
+
+  <!-- TAB 4: Unadjusted Trial Balance -->
+  <div class="card" id="tabTB1" style="display:none">
+    <h2>Unadjusted Trial Balance</h2>
+    <div class="statusline">
+      <div class="statusbox small"><span class="k">Format:</span> <span class="muted">Account, Debit, Credit</span></div>
+      <div class="right" id="tb1Status"></div>
+    </div>
+    <div class="sep"></div>
+    <table id="tb1Table">
+      <thead>
+        <tr><th>Account</th><th style="width:180px">Debit</th><th style="width:180px">Credit</th><th style="width:60px"></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addTBRow('tb1Table')">+ Add row</button>
+      <button class="primary" onclick="checkTab('TB1')">Check</button>
+      <span id="tb1Msg" class="muted small"></span>
+    </div>
+  </div>
+
+  <!-- TAB 5: Adjusted Trial Balance -->
+  <div class="card" id="tabTB2" style="display:none">
+    <h2>Adjusted Trial Balance</h2>
+    <div class="statusline">
+      <div class="statusbox small"><span class="k">Format:</span> <span class="muted">Account, Debit, Credit</span></div>
+      <div class="right" id="tb2Status"></div>
+    </div>
+    <div class="sep"></div>
+    <table id="tb2Table">
+      <thead>
+        <tr><th>Account</th><th style="width:180px">Debit</th><th style="width:180px">Credit</th><th style="width:60px"></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addTBRow('tb2Table')">+ Add row</button>
+      <button class="primary" onclick="checkTab('TB2')">Check</button>
+      <span id="tb2Msg" class="muted small"></span>
+    </div>
+    <div class="hint small" style="margin-top:10px">
+      Adjusted TB should include the effects of <span class="k">Adjusting Entries</span> from the General Journal tab.
+    </div>
+  </div>
+
+  <!-- TAB 6: Financial Statements (substeps) -->
+  <div class="card" id="tabStatements" style="display:none">
+    <h2>Financial Statements</h2>
+
+    <div class="statusline">
+      <div class="statusbox small"><span class="k">Substeps:</span> <span class="muted">Income Statement → Equity Statement → Balance Sheet</span></div>
+      <div class="right" id="stmtStatus"></div>
+    </div>
+
+    <div class="subnav" id="stmtNav">
+      <button id="stmt_income" onclick="showStmt('income')">Income Statement</button>
+      <button id="stmt_equity" onclick="showStmt('equity')">Equity Statement</button>
+      <button id="stmt_bs" onclick="showStmt('bs')">Balance Sheet</button>
+    </div>
+
+    <div class="sep"></div>
+
+    <div id="stmtIncome">
+      <h3>Step 1 — Income Statement</h3>
+      <div class="grid">
+        <div class="card" style="margin:0">
+          <div class="row"><label style="width:120px">Revenues</label><input type="number" min="0" id="rev" value="0"></div>
+          <div class="row"><label style="width:120px">Expenses</label><input type="number" min="0" id="exp" value="0"></div>
+          <div class="row"><label style="width:120px">Net Income</label><input type="number" id="ni" value="0"></div>
+        </div>
+        <div class="hint small">
+          <div class="k">Check rules</div>
+          <div>Net Income must equal Revenues − Expenses.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="checkTab('Statements')">Check</button>
+        <span id="stmtMsg" class="muted small"></span>
+      </div>
+    </div>
+
+    <div id="stmtEquity" style="display:none">
+      <h3>Step 2 — Equity Statement</h3>
+      <div class="grid">
+        <div class="card" style="margin:0">
+          <div class="row"><label style="width:170px">Beginning Capital</label><input type="number" id="begCap" value="0"></div>
+          <div class="row"><label style="width:170px">Add: Investments</label><input type="number" id="invest" value="0"></div>
+          <div class="row"><label style="width:170px">Add: Net Income</label><input type="number" id="ni2" value="0"></div>
+          <div class="row"><label style="width:170px">Less: Drawings</label><input type="number" id="draw" value="0"></div>
+          <div class="row"><label style="width:170px">Ending Capital</label><input type="number" id="endCap" value="0"></div>
+        </div>
+        <div class="hint small">
+          <div class="k">Check rule</div>
+          <div>Ending Capital = Beginning + Investments + Net Income − Drawings.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="checkTab('Statements')">Check</button>
+        <span class="muted small">Use the Net Income from Step 1.</span>
+      </div>
+    </div>
+
+    <div id="stmtBS" style="display:none">
+      <h3>Step 3 — Balance Sheet</h3>
+      <div class="grid">
+        <div class="card" style="margin:0">
+          <div class="row"><label style="width:130px">Assets</label><input type="number" min="0" id="assets" value="0"></div>
+          <div class="row"><label style="width:130px">Liabilities</label><input type="number" min="0" id="liab" value="0"></div>
+          <div class="row"><label style="width:130px">Equity</label><input type="number" min="0" id="eq" value="0"></div>
+        </div>
+        <div class="hint small">
+          <div class="k">Check rule</div>
+          <div>Assets must equal Liabilities + Equity.</div>
+          <div class="muted">Equity here should match the Ending Capital from Step 2.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="checkTab('Statements')">Check</button>
+        <span class="muted small">Use Ending Capital as Equity.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ---------------- Helpers ----------------
+  function n(v){ const x=Number(v); return Number.isFinite(x) ? x : 0; }
+  function clean(s){ return String(s||'').trim(); }
+  function normAcct(s){ return clean(s).toLowerCase().replace(/\\s+/g,' '); }
+  function money(x){ return Math.round(n(x)*100)/100; }
+  function sameMoney(a,b){ return Math.abs(money(a)-money(b)) < 0.005; }
+  function byKey(list, keyFn){
+    const m=new Map();
+    for(const item of list){
+      const k=keyFn(item);
+      m.set(k, (m.get(k)||0)+1);
+    }
+    return m;
+  }
+
+  // ---------------- Scenarios (5) ----------------
+  // Each scenario provides answer key for:
+  // - Journal entries (regular)
+  // - Adjusting entries
+  // Then we compute expected: Ledger (regular only), Unadjusted TB (regular only), Adjusted TB (regular+adj), Statements.
+  const scenarios = [
+    {
+      id:"apt",
+      name:"Apartment Locator",
+      period:"For the Month Ended Jan 31, 2026",
+      tx:[
+        {no:"1", desc:"You invest $35,000. The business receives $35,000 cash and gives capital to you."},
+        {no:"2", desc:"You purchase $350 of office supplies on account from Office Express."},
+        {no:"3", desc:"You pay $30,000 cash for land to use for business in the future."},
+        {no:"4", desc:"You perform apartment location services for clients and collect $1,900 in cash receipts."},
+        {no:"5", desc:"You pay $100 toward the purchase of the office supplies purchased in transaction 2."},
+        {no:"6", desc:"You pay $2,000 toward a personal vacation (NO BUSINESS ENTRY)."},
+        {no:"7", desc:"You pay cash for office rent, $400 and utilities $100."},
+        {no:"8", desc:"For a full refund, you return office supplies purchased in transaction 2 that you will not use, $100."},
+        {no:"9", desc:"At month end, $250 of supplies remain on hand."}
+      ],
+      journal:[
+        {t:"1", acct:"Cash", d:35000, c:0},
+        {t:"1", acct:"Equity", d:0, c:35000},
+        {t:"2", acct:"Office Supplies", d:350, c:0},
+        {t:"2", acct:"Accounts Payable", d:0, c:350},
+        {t:"3", acct:"Land", d:30000, c:0},
+        {t:"3", acct:"Cash", d:0, c:30000},
+        {t:"4", acct:"Cash", d:1900, c:0},
+        {t:"4", acct:"Service Revenue", d:0, c:1900},
+        {t:"5", acct:"Accounts Payable", d:100, c:0},
+        {t:"5", acct:"Cash", d:0, c:100},
+        {t:"7", acct:"Rent Expense", d:400, c:0},
+        {t:"7", acct:"Utilities Expense", d:100, c:0},
+        {t:"7", acct:"Cash", d:0, c:500},
+        {t:"8", acct:"Accounts Payable", d:100, c:0},
+        {t:"8", acct:"Office Supplies", d:0, c:100}
+      ],
+      adj:[
+        {t:"A1", acct:"Supplies Expense", d:100, c:0},
+        {t:"A1", acct:"Office Supplies", d:0, c:100}
+      ],
+      acctTypes:{
+        "cash":"A","land":"A","office supplies":"A",
+        "accounts payable":"L",
+        "equity":"E",
+        "service revenue":"R",
+        "rent expense":"X","utilities expense":"X","supplies expense":"X"
+      }
+    },
+    {
+      id:"lawn",
+      name:"Lawn Care Service",
+      period:"For the Month Ended Apr 30, 2026",
+      tx:[
+        {no:"1", desc:"Owner invests $8,000 cash into the business."},
+        {no:"2", desc:"Purchase equipment for $3,000 cash."},
+        {no:"3", desc:"Buy supplies on account for $400."},
+        {no:"4", desc:"Perform services and collect $2,200 cash."},
+        {no:"5", desc:"Pay $300 toward accounts payable."},
+        {no:"6", desc:"Pay monthly rent $600 cash."},
+        {no:"7", desc:"Owner withdraws $500 cash for personal use."},
+        {no:"8", desc:"Month end: supplies on hand are $150."},
+        {no:"9", desc:"Month end: record one month of depreciation on equipment, $120."}
+      ],
+      journal:[
+        {t:"1", acct:"Cash", d:8000, c:0},
+        {t:"1", acct:"Equity", d:0, c:8000},
+        {t:"2", acct:"Equipment", d:3000, c:0},
+        {t:"2", acct:"Cash", d:0, c:3000},
+        {t:"3", acct:"Supplies", d:400, c:0},
+        {t:"3", acct:"Accounts Payable", d:0, c:400},
+        {t:"4", acct:"Cash", d:2200, c:0},
+        {t:"4", acct:"Service Revenue", d:0, c:2200},
+        {t:"5", acct:"Accounts Payable", d:300, c:0},
+        {t:"5", acct:"Cash", d:0, c:300},
+        {t:"6", acct:"Rent Expense", d:600, c:0},
+        {t:"6", acct:"Cash", d:0, c:600},
+        {t:"7", acct:"Owner Draw", d:500, c:0},
+        {t:"7", acct:"Cash", d:0, c:500}
+      ],
+      adj:[
+        {t:"A1", acct:"Supplies Expense", d:250, c:0},
+        {t:"A1", acct:"Supplies", d:0, c:250},
+        {t:"A2", acct:"Depreciation Expense", d:120, c:0},
+        {t:"A2", acct:"Accumulated Depreciation", d:0, c:120}
+      ],
+      acctTypes:{
+        "cash":"A","equipment":"A","supplies":"A","accumulated depreciation":"A",
+        "accounts payable":"L",
+        "equity":"E","owner draw":"E",
+        "service revenue":"R",
+        "rent expense":"X","supplies expense":"X","depreciation expense":"X"
+      }
+    },
+    {
+      id:"photo",
+      name:"Photography Studio",
+      period:"For the Month Ended Sep 30, 2026",
+      tx:[
+        {no:"1", desc:"Owner invests $12,000 cash."},
+        {no:"2", desc:"Pay $1,200 cash for a 12-month insurance policy."},
+        {no:"3", desc:"Purchase camera equipment on account, $4,500."},
+        {no:"4", desc:"Collect $3,000 cash for photo shoots."},
+        {no:"5", desc:"Perform $1,500 of services on account."},
+        {no:"6", desc:"Collect $900 cash from customers who owed from transaction 5."},
+        {no:"7", desc:"Pay $1,000 toward accounts payable."},
+        {no:"8", desc:"Pay utilities $180 cash."},
+        {no:"9", desc:"Month end: one month of insurance has expired."},
+        {no:"10", desc:"Month end: accrue wages owed, $250."}
+      ],
+      journal:[
+        {t:"1", acct:"Cash", d:12000, c:0},
+        {t:"1", acct:"Equity", d:0, c:12000},
+        {t:"2", acct:"Prepaid Insurance", d:1200, c:0},
+        {t:"2", acct:"Cash", d:0, c:1200},
+        {t:"3", acct:"Equipment", d:4500, c:0},
+        {t:"3", acct:"Accounts Payable", d:0, c:4500},
+        {t:"4", acct:"Cash", d:3000, c:0},
+        {t:"4", acct:"Service Revenue", d:0, c:3000},
+        {t:"5", acct:"Accounts Receivable", d:1500, c:0},
+        {t:"5", acct:"Service Revenue", d:0, c:1500},
+        {t:"6", acct:"Cash", d:900, c:0},
+        {t:"6", acct:"Accounts Receivable", d:0, c:900},
+        {t:"7", acct:"Accounts Payable", d:1000, c:0},
+        {t:"7", acct:"Cash", d:0, c:1000},
+        {t:"8", acct:"Utilities Expense", d:180, c:0},
+        {t:"8", acct:"Cash", d:0, c:180}
+      ],
+      adj:[
+        {t:"A1", acct:"Insurance Expense", d:100, c:0},
+        {t:"A1", acct:"Prepaid Insurance", d:0, c:100},
+        {t:"A2", acct:"Wages Expense", d:250, c:0},
+        {t:"A2", acct:"Wages Payable", d:0, c:250}
+      ],
+      acctTypes:{
+        "cash":"A","accounts receivable":"A","prepaid insurance":"A","equipment":"A",
+        "accounts payable":"L","wages payable":"L",
+        "equity":"E",
+        "service revenue":"R",
+        "utilities expense":"X","insurance expense":"X","wages expense":"X"
+      }
+    },
+    {
+      id:"tutor",
+      name:"Tutoring Business",
+      period:"For the Month Ended Nov 30, 2026",
+      tx:[
+        {no:"1", desc:"Owner invests $4,000 cash."},
+        {no:"2", desc:"Purchase supplies for $250 cash."},
+        {no:"3", desc:"Receive $1,200 cash in advance from a student (unearned revenue)."},
+        {no:"4", desc:"Earn $1,800 tutoring revenue in cash."},
+        {no:"5", desc:"Pay rent $500 cash."},
+        {no:"6", desc:"Owner withdraws $300 cash for personal use."},
+        {no:"7", desc:"Month end: $700 of the unearned revenue has been earned."},
+        {no:"8", desc:"Month end: accrue utilities expense owed $90."}
+      ],
+      journal:[
+        {t:"1", acct:"Cash", d:4000, c:0},
+        {t:"1", acct:"Equity", d:0, c:4000},
+        {t:"2", acct:"Supplies", d:250, c:0},
+        {t:"2", acct:"Cash", d:0, c:250},
+        {t:"3", acct:"Cash", d:1200, c:0},
+        {t:"3", acct:"Unearned Revenue", d:0, c:1200},
+        {t:"4", acct:"Cash", d:1800, c:0},
+        {t:"4", acct:"Service Revenue", d:0, c:1800},
+        {t:"5", acct:"Rent Expense", d:500, c:0},
+        {t:"5", acct:"Cash", d:0, c:500},
+        {t:"6", acct:"Owner Draw", d:300, c:0},
+        {t:"6", acct:"Cash", d:0, c:300}
+      ],
+      adj:[
+        {t:"A1", acct:"Unearned Revenue", d:700, c:0},
+        {t:"A1", acct:"Service Revenue", d:0, c:700},
+        {t:"A2", acct:"Utilities Expense", d:90, c:0},
+        {t:"A2", acct:"Utilities Payable", d:0, c:90}
+      ],
+      acctTypes:{
+        "cash":"A","supplies":"A",
+        "unearned revenue":"L","utilities payable":"L",
+        "equity":"E","owner draw":"E",
+        "service revenue":"R",
+        "rent expense":"X","utilities expense":"X"
+      }
+    },
+    {
+      id:"coffee",
+      name:"Coffee Cart",
+      period:"For the Month Ended Mar 31, 2026",
+      tx:[
+        {no:"1", desc:"Owner invests $10,000 cash."},
+        {no:"2", desc:"Purchase cart equipment for $6,200 cash."},
+        {no:"3", desc:"Buy inventory on account for $900."},
+        {no:"4", desc:"Make cash sales of $3,400 (assume all revenue, ignore COGS for this practice set)."},
+        {no:"5", desc:"Pay $400 toward accounts payable."},
+        {no:"6", desc:"Pay advertising expense $180 cash."},
+        {no:"7", desc:"Month end: record depreciation on equipment, $155."},
+        {no:"8", desc:"Month end: accrue wages owed, $220."}
+      ],
+      journal:[
+        {t:"1", acct:"Cash", d:10000, c:0},
+        {t:"1", acct:"Equity", d:0, c:10000},
+        {t:"2", acct:"Equipment", d:6200, c:0},
+        {t:"2", acct:"Cash", d:0, c:6200},
+        {t:"3", acct:"Inventory", d:900, c:0},
+        {t:"3", acct:"Accounts Payable", d:0, c:900},
+        {t:"4", acct:"Cash", d:3400, c:0},
+        {t:"4", acct:"Sales Revenue", d:0, c:3400},
+        {t:"5", acct:"Accounts Payable", d:400, c:0},
+        {t:"5", acct:"Cash", d:0, c:400},
+        {t:"6", acct:"Advertising Expense", d:180, c:0},
+        {t:"6", acct:"Cash", d:0, c:180}
+      ],
+      adj:[
+        {t:"A1", acct:"Depreciation Expense", d:155, c:0},
+        {t:"A1", acct:"Accumulated Depreciation", d:0, c:155},
+        {t:"A2", acct:"Wages Expense", d:220, c:0},
+        {t:"A2", acct:"Wages Payable", d:0, c:220}
+      ],
+      acctTypes:{
+        "cash":"A","equipment":"A","inventory":"A","accumulated depreciation":"A",
+        "accounts payable":"L","wages payable":"L",
+        "equity":"E",
+        "sales revenue":"R",
+        "advertising expense":"X","depreciation expense":"X","wages expense":"X"
+      }
+    }
+  ];
+
+  // ---------------- State ----------------
+  const tabs = [
+    {key:"Transactions", label:"Identifying Transactions"},
+    {key:"Journal", label:"General Journal"},
+    {key:"Ledger", label:"General Ledger - T Accounts"},
+    {key:"TB1", label:"Unadjusted Trial Balance"},
+    {key:"TB2", label:"Adjusted Trial Balance"},
+    {key:"Statements", label:"Financial Statements"}
+  ];
+
+  let selectedScenarioId = null;
+  let mode = "choose"; // choose | example | custom
+  let score = 0, errors = 0;
+  let currentTab = "Transactions";
+  let stmtView = "income";
+
+  // DOM refs
+  const exampleCards = document.getElementById("exampleCards");
+  const nav = document.getElementById("nav");
+  const modeText = document.getElementById("modeText");
+  const stepPill = document.getElementById("stepPill");
+  const scorePill = document.getElementById("scorePill");
+  const errorsPill = document.getElementById("errorsPill");
+  const companyEl = document.getElementById("company");
+  const periodEl = document.getElementById("period");
+
+  const statusEls = {
+    Transactions: document.getElementById("txStatus"),
+    Journal: document.getElementById("jeStatus"),
+    Ledger: document.getElementById("ledStatus"),
+    TB1: document.getElementById("tb1Status"),
+    TB2: document.getElementById("tb2Status"),
+    Statements: document.getElementById("stmtStatus"),
+  };
+
+  function tabLabel(key){
+    const t=tabs.find(x=>x.key===key);
+    return t ? t.label : key;
+  }
+
+  function setPills(){
+    modeText.textContent = (mode==="example") ? "Example (answer-checked)" : (mode==="custom" ? "Custom" : "Choose an example");
+    stepPill.textContent = (mode==="choose") ? "Choose" : tabLabel(currentTab);
+    scorePill.textContent = String(score);
+    errorsPill.textContent = String(errors);
+  }
+
+  function badge(ok, text){
+    return `<span class="badge ${ok?'ok':'bad'}">${ok?'Correct':'Fix'}:</span> <span class="small">${text}</span>`;
+  }
+
+  function clearStatuses(){
+    for(const k of Object.keys(statusEls)){ statusEls[k].innerHTML=""; }
+  }
+
+  function bump(ok, msgEl, good, bad){
+    if(ok){ score += 10; msgEl.innerHTML = `<span class="pill ok">✓</span> ${good}`; }
+    else { errors += 1; score = Math.max(0, score-2); msgEl.innerHTML = `<span class="pill bad">!</span> ${bad}`; }
+    setPills();
+  }
+
+  // ---------------- UI build ----------------
+  function buildExampleCards(){
+    exampleCards.innerHTML = "";
+    for(const s of scenarios){
+      const div = document.createElement("div");
+      div.className = "pick";
+      div.dataset.id = s.id;
+      div.innerHTML = `
+        <div class="name">${s.name}</div>
+        <div class="meta">${s.tx.length} transactions • adjustments included</div>
+        <div class="meta">${s.period}</div>
+      `;
+      div.onclick = () => chooseExample(s.id);
+      exampleCards.appendChild(div);
+    }
+  }
+
+  function buildNav(){
+    nav.innerHTML = "";
+    for(const t of tabs){
+      const btn = document.createElement("button");
+      btn.textContent = t.label;
+      btn.onclick = () => goTab(t.key);
+      btn.id = "nav_"+t.key;
+      nav.appendChild(btn);
+    }
+  }
+
+  function setNavActive(){
+    for(const t of tabs){
+      const b = document.getElementById("nav_"+t.key);
+      if(!b) continue;
+      b.classList.toggle("active", t.key===currentTab);
+    }
+  }
+
+  function showStmt(view){
+    stmtView=view;
+    document.getElementById("stmtIncome").style.display = (view==="income") ? "block" : "none";
+    document.getElementById("stmtEquity").style.display = (view==="equity") ? "block" : "none";
+    document.getElementById("stmtBS").style.display = (view==="bs") ? "block" : "none";
+    document.getElementById("stmt_income").classList.toggle("active", view==="income");
+    document.getElementById("stmt_equity").classList.toggle("active", view==="equity");
+    document.getElementById("stmt_bs").classList.toggle("active", view==="bs");
+  }
+  window.showStmt = showStmt;
+
+  // ---------------- Tables ----------------
+  function txRow(no="", desc=""){
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td><input value="${no}" style="width:100px" /></td>
+      <td><input value="${desc.replaceAll('"','&quot;')}" style="width:100%" /></td>
+    `;
+    return tr;
+  }
+
+  function renderTransactions(){
+    const body=document.getElementById("txBody");
+    body.innerHTML = "";
+    const s = getScenario();
+    if(mode==="example" && s){
+      for(const t of s.tx) body.appendChild(txRow(t.no, t.desc));
+      lockTx(true);
+    } else {
+      body.appendChild(txRow("1",""));
+      body.appendChild(txRow("2",""));
+      lockTx(false);
+    }
+  }
+
+  function lockTx(lock){
+    const inputs=[...document.querySelectorAll("#txBody input")];
+    for(const i of inputs){ i.disabled = lock; }
+  }
+
+  function addTxRow(){ document.getElementById("txBody").appendChild(txRow("","")); }
+  window.addTxRow = addTxRow;
+
+  function readTx(){
+    const rows=[...document.querySelectorAll("#txBody tr")];
+    return rows.map(r => ({
+      no: clean(r.children[0].querySelector("input").value),
+      desc: clean(r.children[1].querySelector("input").value),
+    })).filter(x => x.no || x.desc);
+  }
+
+  function addRow(tableId, defaults){
+    const tbody=document.querySelector(`#${tableId} tbody`);
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td><input value="${defaults.t||''}" style="width:95px"/></td>
+      <td><input value="${(defaults.acct||'')}" style="width:100%"/></td>
+      <td><input type="number" min="0" value="${defaults.d||0}" style="width:140px"/></td>
+      <td><input type="number" min="0" value="${defaults.c||0}" style="width:140px"/></td>
+      <td><button onclick="this.closest('tr').remove()">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+  function addJELine(){ addRow("jeTable",{t:"",acct:"",d:0,c:0}); }
+  function addAdjLine(){ addRow("adjTable",{t:"A1",acct:"",d:0,c:0}); }
+  window.addJELine = addJELine;
+  window.addAdjLine = addAdjLine;
+
+  function readLines(tableId){
+    const rows=[...document.querySelectorAll(`#${tableId} tbody tr`)];
+    return rows.map(r => {
+      const t = clean(r.children[0].querySelector("input").value);
+      const acct = clean(r.children[1].querySelector("input").value);
+      const d = n(r.children[2].querySelector("input").value);
+      const c = n(r.children[3].querySelector("input").value);
+      return {t, acct, d:money(d), c:money(c)};
+    }).filter(x => x.t || x.acct || x.d || x.c)
+      .filter(x => (x.d!==0 || x.c!==0));
+  }
+
+  function addLedger(){
+    const tbody=document.querySelector("#ledgerTable tbody");
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td><input style="width:100%" /></td>
+      <td><input type="number" min="0" value="0" style="width:160px"/></td>
+      <td><input type="number" min="0" value="0" style="width:160px"/></td>
+      <td><button onclick="this.closest('tr').remove()">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+  window.addLedger = addLedger;
+
+  function addTBRow(tableId){
+    const tbody=document.querySelector(`#${tableId} tbody`);
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td><input style="width:100%" /></td>
+      <td><input type="number" min="0" value="0" style="width:160px"/></td>
+      <td><input type="number" min="0" value="0" style="width:160px"/></td>
+      <td><button onclick="this.closest('tr').remove()">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+  window.addTBRow = addTBRow;
+
+  function readBalances(tableId){
+    const rows=[...document.querySelectorAll(`#${tableId} tbody tr`)];
+    const out=[];
+    for(const r of rows){
+      const acct=clean(r.children[0].querySelector("input").value);
+      const d=money(n(r.children[1].querySelector("input").value));
+      const c=money(n(r.children[2].querySelector("input").value));
+      if(!acct && d===0 && c===0) continue;
+      out.push({acct, d, c});
+    }
+    return out;
+  }
+
+  // ---------------- Computation ----------------
+  function getScenario(){
+    if(mode!=="example") return null;
+    return scenarios.find(s => s.id===selectedScenarioId) || null;
+  }
+
+  function typeOf(acct, s){
+    const key=normAcct(acct);
+    return (s && s.acctTypes && s.acctTypes[key]) ? s.acctTypes[key] : null;
+  }
+
+  function sumByAccount(lines){
+    const m=new Map();
+    for(const ln of lines){
+      const k=normAcct(ln.acct);
+      if(!k) continue;
+      if(!m.has(k)) m.set(k, {name: clean(ln.acct), dr:0, cr:0});
+      const o=m.get(k);
+      o.dr += money(ln.d);
+      o.cr += money(ln.c);
+    }
+    return m;
+  }
+
+  function ledgerFrom(lines){
+    const m=sumByAccount(lines);
+    const out=[];
+    for(const [k,o] of m.entries()){
+      const bal = money(o.dr - o.cr);
+      out.push({acct:o.name, d: bal>0?bal:0, c: bal<0?Math.abs(bal):0});
+    }
+    out.sort((a,b)=>normAcct(a.acct).localeCompare(normAcct(b.acct)));
+    return out;
+  }
+
+  function totalsFromAdjusted(ledger, s){
+    let rev=0, exp=0, assets=0, liab=0, cap=0, draw=0, invest=0;
+
+    for(const r of ledger){
+      const t=typeOf(r.acct, s);
+      const a=normAcct(r.acct);
+
+      if(t==="R") rev += r.c;
+      if(t==="X") exp += r.d;
+      if(t==="A") assets += r.d;
+      if(t==="L") liab += r.c;
+
+      if(t==="E"){
+        // investments typically: Equity credit balance (or Capital). drawings: Owner Draw debit balance.
+        if(a.includes("draw")) draw += r.d;
+        else invest += r.c; // treat equity credit as investment/contributed capital
+        // cap will be computed as endCap below
+      }
+    }
+
+    const ni = money(rev - exp);
+    const endCap = money(0 + invest + ni - draw); // assume beginning capital 0 for these practice sets
+    return {rev:money(rev), exp:money(exp), ni, assets:money(assets), liab:money(liab), invest:money(invest), draw:money(draw), begCap:0, endCap};
+  }
+
+  // ---------------- Comparators ----------------
+  function normalizeLineKey(x){
+    return `${clean(x.t)}|${normAcct(x.acct)}|${money(x.d)}|${money(x.c)}`;
+  }
+
+  function compareLines(userLines, expectedLines){
+    const u=byKey(userLines, normalizeLineKey);
+    const e=byKey(expectedLines, normalizeLineKey);
+
+    let missing=[], extra=[];
+    for(const [k, cnt] of e.entries()){
+      const have=u.get(k)||0;
+      if(have<cnt) missing.push({k, cnt:cnt-have});
+    }
+    for(const [k, cnt] of u.entries()){
+      const need=e.get(k)||0;
+      if(need<cnt) extra.push({k, cnt:cnt-need});
+    }
+    const ok = missing.length===0 && extra.length===0;
+    return {ok, missing, extra};
+  }
+
+  function normalizeBalKey(x){
+    return `${normAcct(x.acct)}|${money(x.d)}|${money(x.c)}`;
+  }
+
+  function compareBalances(userRows, expectedRows){
+    const u=byKey(userRows, normalizeBalKey);
+    const e=byKey(expectedRows, normalizeBalKey);
+    let missing=[], extra=[];
+    for(const [k,cnt] of e.entries()){
+      const have=u.get(k)||0;
+      if(have<cnt) missing.push({k, cnt:cnt-have});
+    }
+    for(const [k,cnt] of u.entries()){
+      const need=e.get(k)||0;
+      if(need<cnt) extra.push({k, cnt:cnt-need});
+    }
+    const ok = missing.length===0 && extra.length===0;
+    return {ok, missing, extra};
+  }
+
+  function renderDiff(diff){
+    const fmt = (k)=>{
+      const parts=k.split("|");
+      if(parts.length===4){
+        return `(${parts[0]}) ${parts[1]} Dr ${parts[2]} Cr ${parts[3]}`;
+      }
+      if(parts.length===3){
+        return `${parts[0]} Dr ${parts[1]} Cr ${parts[2]}`;
+      }
+      return k;
+    };
+    const lines=[];
+    if(diff.missing.length){
+      lines.push("Missing:");
+      for(const m of diff.missing.slice(0,8)){
+        lines.push(`- ${fmt(m.k)} ×${m.cnt}`);
+      }
+      if(diff.missing.length>8) lines.push(`- ...and ${diff.missing.length-8} more`);
+    }
+    if(diff.extra.length){
+      lines.push("Extra/Incorrect:");
+      for(const x of diff.extra.slice(0,8)){
+        lines.push(`- ${fmt(x.k)} ×${x.cnt}`);
+      }
+      if(diff.extra.length>8) lines.push(`- ...and ${diff.extra.length-8} more`);
+    }
+    return lines.join(" ");
+  }
+
+  // ---------------- Checks ----------------
+  function checkTab(which){
+    const s=getScenario();
+
+    if(which==="Transactions"){
+      const tx=readTx();
+      const ok = tx.length>0;
+      bump(ok, document.getElementById("txMsg"), "Transactions entered.", "Add at least one transaction.");
+      if(mode==="example") statusEls.Transactions.innerHTML = badge(true, "Example selected. (Transactions are provided.)");
+      return;
+    }
+
+    if(which==="Journal"){
+      const msg=document.getElementById("jeMsg");
+      const regular=readLines("jeTable");
+      const adj=readLines("adjTable");
+
+      const regBal = sameMoney(regular.reduce((a,x)=>a+x.d,0), regular.reduce((a,x)=>a+x.c,0));
+      const adjBal = sameMoney(adj.reduce((a,x)=>a+x.d,0), adj.reduce((a,x)=>a+x.c,0));
+
+      if(mode==="custom"){
+        const ok = regBal && adjBal;
+        bump(ok, msg, "Journal (regular + adjusting) balances.", "Fix: make sure both sections balance (Dr=Cr).");
+        statusEls.Journal.innerHTML = badge(ok, "Balancing check only (custom).");
+        return;
+      }
+
+      const diff1=compareLines(regular, s.journal);
+      const diff2=compareLines(adj, s.adj);
+      const ok = regBal && adjBal && diff1.ok && diff2.ok;
+
+      bump(ok, msg, "Correct journal + adjusting entries.", "Journal/adjusting entries are not correct. See details.");
+      let detail = ok ? "All lines match the answer key." : ("Journal: " + renderDiff(diff1) + " | Adjustments: " + renderDiff(diff2));
+      statusEls.Journal.innerHTML = badge(ok, detail);
+      return;
+    }
+
+    if(which==="Ledger"){
+      const msg=document.getElementById("ledMsg");
+      const rows=readBalances("ledgerTable");
+      const formatOk = rows.length>0 && rows.every(r => !(r.d>0 && r.c>0));
+
+      if(mode==="custom"){
+        bump(formatOk, msg, "Ledger format looks valid.", "Fix: no row can have both Dr and Cr, and you need at least one row.");
+        statusEls.Ledger.innerHTML = badge(formatOk, "Format check only (custom).");
+        return;
+      }
+
+      const expected = ledgerFrom(s.journal);
+      const diff = compareBalances(rows, expected);
+      const ok = formatOk && diff.ok;
+
+      bump(ok, msg, "Correct ledger balances.", "Ledger balances are not correct. See details.");
+      statusEls.Ledger.innerHTML = badge(ok, ok ? "All balances match the posted journal entries." : renderDiff(diff));
+      return;
+    }
+
+    if(which==="TB1"){
+      const msg=document.getElementById("tb1Msg");
+      const rows=readBalances("tb1Table");
+      const formatOk = rows.length>0 && rows.every(r => !(r.d>0 && r.c>0));
+      const td = money(rows.reduce((a,x)=>a+x.d,0));
+      const tc = money(rows.reduce((a,x)=>a+x.c,0));
+      const balOk = sameMoney(td, tc);
+
+      if(mode==="custom"){
+        const ok = formatOk && balOk;
+        bump(ok, msg, `TB balances (Dr ${td} = Cr ${tc}).`, `Fix TB totals (Dr ${td} vs Cr ${tc}).`);
+        statusEls.TB1.innerHTML = badge(ok, "Balancing check only (custom).");
+        return;
+      }
+
+      const expected = ledgerFrom(s.journal);
+      const diff = compareBalances(rows, expected);
+      const ok = formatOk && balOk && diff.ok;
+
+      bump(ok, msg, "Correct unadjusted trial balance.", "Unadjusted TB is not correct. See details.");
+      statusEls.TB1.innerHTML = badge(ok, ok ? `All rows match. Totals Dr ${td} = Cr ${tc}.` : renderDiff(diff));
+      return;
+    }
+
+    if(which==="TB2"){
+      const msg=document.getElementById("tb2Msg");
+      const rows=readBalances("tb2Table");
+      const formatOk = rows.length>0 && rows.every(r => !(r.d>0 && r.c>0));
+      const td = money(rows.reduce((a,x)=>a+x.d,0));
+      const tc = money(rows.reduce((a,x)=>a+x.c,0));
+      const balOk = sameMoney(td, tc);
+
+      if(mode==="custom"){
+        const ok = formatOk && balOk;
+        bump(ok, msg, `TB balances (Dr ${td} = Cr ${tc}).`, `Fix TB totals (Dr ${td} vs Cr ${tc}).`);
+        statusEls.TB2.innerHTML = badge(ok, "Balancing check only (custom).");
+        return;
+      }
+
+      const expected = ledgerFrom(s.journal.concat(s.adj));
+      const diff = compareBalances(rows, expected);
+      const ok = formatOk && balOk && diff.ok;
+
+      bump(ok, msg, "Correct adjusted trial balance.", "Adjusted TB is not correct. See details.");
+      statusEls.TB2.innerHTML = badge(ok, ok ? `All rows match. Totals Dr ${td} = Cr ${tc}.` : renderDiff(diff));
+      return;
+    }
+
+    if(which==="Statements"){
+      const msg=document.getElementById("stmtMsg");
+
+      // Always do internal math checks:
+      const rev=n(document.getElementById("rev").value);
+      const exp=n(document.getElementById("exp").value);
+      const ni=n(document.getElementById("ni").value);
+      const okIncome = sameMoney(rev-exp, ni);
+
+      const beg=n(document.getElementById("begCap").value);
+      const inv=n(document.getElementById("invest").value);
+      const ni2=n(document.getElementById("ni2").value);
+      const drw=n(document.getElementById("draw").value);
+      const end=n(document.getElementById("endCap").value);
+      const okEq = sameMoney(beg + inv + ni2 - drw, end);
+
+      const a=n(document.getElementById("assets").value);
+      const l=n(document.getElementById("liab").value);
+      const e=n(document.getElementById("eq").value);
+      const okBS = sameMoney(a, l+e) && sameMoney(e, end);
+
+      if(mode==="custom"){
+        const ok = okIncome && okEq && okBS;
+        bump(ok, msg, "Statements math checks out.", "Fix statement math: NI, Ending Capital, and A=L+E (Equity=Ending Capital).");
+        statusEls.Statements.innerHTML = badge(ok, "Math checks only (custom).");
+        return;
+      }
+
+      const expectedLedger = ledgerFrom(s.journal.concat(s.adj));
+      const tot = totalsFromAdjusted(expectedLedger, s);
+
+      const ok = okIncome && okEq && okBS &&
+                 sameMoney(rev, tot.rev) && sameMoney(exp, tot.exp) && sameMoney(ni, tot.ni) &&
+                 sameMoney(beg, tot.begCap) && sameMoney(inv, tot.invest) && sameMoney(ni2, tot.ni) &&
+                 sameMoney(drw, tot.draw) && sameMoney(end, tot.endCap) &&
+                 sameMoney(a, tot.assets) && sameMoney(l, tot.liab) && sameMoney(e, tot.endCap);
+
+      bump(ok, msg, "Correct statements.", "Statements are not correct. See expected totals.");
+      const detail = ok ?
+        "Matches answer key." :
+        `Expected: Rev ${tot.rev}, Exp ${tot.exp}, NI ${tot.ni} | BegCap ${tot.begCap}, Invest ${tot.invest}, Draw ${tot.draw}, EndCap ${tot.endCap} | Assets ${tot.assets}, Liab ${tot.liab}, Equity ${tot.endCap}.`;
+      statusEls.Statements.innerHTML = badge(ok, detail);
+      return;
+    }
+  }
+  window.checkTab = checkTab;
+
+  // ---------------- Tab switching ----------------
+  function goTab(key){
+    currentTab = key;
+    setPills();
+    setNavActive();
+
+    document.getElementById("stageChoose").style.display = (mode==="choose") ? "block" : "none";
+
+    const map={
+      Transactions:"tabTransactions",
+      Journal:"tabJournal",
+      Ledger:"tabLedger",
+      TB1:"tabTB1",
+      TB2:"tabTB2",
+      Statements:"tabStatements"
+    };
+    for(const k of Object.keys(map)){
+      document.getElementById(map[k]).style.display = (k===key && mode!=="choose") ? "block" : "none";
+    }
+    if(mode==="choose"){
+      for(const v of Object.values(map)) document.getElementById(v).style.display="none";
+    }
+
+    // Ensure starter rows exist
+    if(key==="Journal"){
+      if(document.querySelectorAll("#jeTable tbody tr").length===0){ addJELine(); addJELine(); }
+      if(document.querySelectorAll("#adjTable tbody tr").length===0){ addAdjLine(); }
+    }
+    if(key==="Ledger" && document.querySelectorAll("#ledgerTable tbody tr").length===0){ addLedger(); }
+    if(key==="TB1" && document.querySelectorAll("#tb1Table tbody tr").length===0){ addTBRow("tb1Table"); }
+    if(key==="TB2" && document.querySelectorAll("#tb2Table tbody tr").length===0){ addTBRow("tb2Table"); }
+    if(key==="Statements"){ showStmt(stmtView); }
+
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  window.goTab = goTab;
+
+  // ---------------- Choose example/custom ----------------
+  function chooseExample(id){
+    mode = "example";
+    selectedScenarioId = id;
+
+    [...document.querySelectorAll(".pick")].forEach(x => x.classList.toggle("selected", x.dataset.id===id));
+
+    const s=scenarios.find(x=>x.id===id);
+    companyEl.value = s.name;
+    periodEl.value = s.period;
+
+    clearStatuses();
+    setPills();
+  }
+  window.chooseExample = chooseExample;
+
+  function chooseCustom(){
+    mode = "custom";
+    selectedScenarioId = null;
+    [...document.querySelectorAll(".pick")].forEach(x => x.classList.remove("selected"));
+    companyEl.value = "";
+    periodEl.value = "";
+    clearStatuses();
+    setPills();
+  }
+  window.chooseCustom = chooseCustom;
+
+  // ---------------- Reset ----------------
+  function resetAll(){
+    score=0; errors=0;
+    mode="choose";
+    selectedScenarioId=null;
+    currentTab="Transactions";
+    stmtView="income";
+
+    companyEl.value="";
+    periodEl.value="";
+
+    // clear tables
+    document.getElementById("txBody").innerHTML="";
+    ["jeTable","adjTable","ledgerTable","tb1Table","tb2Table"].forEach(id=>{
+      document.querySelector(`#${id} tbody`).innerHTML="";
+    });
+
+    // clear messages
+    ["txMsg","jeMsg","ledMsg","tb1Msg","tb2Msg","stmtMsg"].forEach(id=>{
+      document.getElementById(id).textContent="";
+    });
+
+    // reset statement inputs
+    ["rev","exp","ni","begCap","invest","ni2","draw","endCap","assets","liab","eq"].forEach(id=>document.getElementById(id).value=0);
+
+    [...document.querySelectorAll(".pick")].forEach(x=>x.classList.remove("selected"));
+    clearStatuses();
+
+    document.getElementById("stageChoose").style.display="block";
+    goTab("Transactions");
+    setPills();
+    setNavActive();
+  }
+
+  document.getElementById("resetBtn").onclick = resetAll;
+
+  // hide JS warning banner
+  try{ const w=document.getElementById("jsWarn"); if(w) w.style.display="none"; }catch(e){}
+
+  // ---------------- Start-up ----------------
+  buildExampleCards();
+  buildNav();
+  resetAll();
+  showStmt("income");
+
+  document.getElementById("startPracticeBtn").onclick = () => {
+    if(mode==="choose") chooseCustom();
+    document.getElementById("stageChoose").style.display="none";
+    renderTransactions();
+    goTab("Transactions");
+  };
+</script>
+</body>
+</html>
